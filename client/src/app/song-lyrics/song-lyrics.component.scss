@@ -32,16 +32,26 @@
   }
   
 .lyrics-container {
+  font-family: 'Courier New', Courier, monospace;
+  
   .formatted-lyrics {
     line-height: 1.8;
     
     .chord-line {
+      font-family: 'Courier New', Courier, monospace;
+      line-height: 1.5rem;
+      min-height: 1.5rem;
+      white-space: pre;
+      letter-spacing: 0;
+      
       .chord {
-        display: inline-block;
+        display: inline;
+        font-family: 'Courier New', Courier, monospace;
         white-space: nowrap;
         font-size: 0.875rem;
         margin-bottom: 2px;
         transition: all 0.2s ease;
+        letter-spacing: 0;
         
         &:hover {
           background-color: rgba(79, 226, 210, 0.2) !important;
@@ -51,13 +61,55 @@
     }
     
     .lyrics-line {
+      font-family: 'Courier New', Courier, monospace;
       color: #e5e7eb;
       font-weight: 400;
-      margin-bottom: 1rem;
+      line-height: 1.5rem;
+      white-space: pre;
+      letter-spacing: 0;
+      margin-bottom: 1.5rem;
       
       &:empty {
         margin-bottom: 0.5rem;
       }
+    }
+  }
+  
+  // Direct child selectors for better targeting
+  .chord-line {
+    font-family: 'Courier New', Courier, monospace;
+    line-height: 1.5rem;
+    min-height: 1.5rem;
+    white-space: pre;
+    letter-spacing: 0;
+    margin-bottom: 0.25rem;
+    
+    .chord {
+      display: inline;
+      font-family: 'Courier New', Courier, monospace;
+      white-space: nowrap;
+      font-size: 0.875rem;
+      transition: all 0.2s ease;
+      letter-spacing: 0;
+      
+      &:hover {
+        background-color: rgba(79, 226, 210, 0.2) !important;
+        transform: scale(1.05);
+      }
+    }
+  }
+  
+  .lyrics-line {
+    font-family: 'Courier New', Courier, monospace;
+    color: #e5e7eb;
+    font-weight: 400;
+    line-height: 1.5rem;
+    white-space: pre;
+    letter-spacing: 0;
+    margin-bottom: 1.5rem;
+    
+    &:empty {
+      margin-bottom: 0.5rem;
     }
   }
 }

@@ -11,7 +11,12 @@ import { Song } from '../shared/models/song';
 })
 export class LandingPageComponent {
   songs: Song[] = [];
+  filteredSongs: Song[] = [];
   
+  // Filter properties
+  searchTitle: string = '';
+  selectedGenre: string = '';
+  selectedDifficulty: string = '';
 
   constructor ( private router: Router, private http: HttpClient, private songService: SongService ) {};
 
@@ -22,17 +27,41 @@ export class LandingPageComponent {
   loadSongTitles(): void {
     this.songService.getSong().subscribe((songs: Song[]) => {
       this.songs = songs;
+      this.filteredSongs = songs; // Initialize filtered songs
     });
   }  
   
+  applyFilters(): void {
+    this.filteredSongs = this.songs.filter(song => {
+      // Search by title (case-insensitive)
+      const matchesTitle = this.searchTitle.trim() === '' || 
+        song.title.toLowerCase().includes(this.searchTitle.toLowerCase());
+      
+      // Filter by genre (when genre field is added to the model)
+      // For now, this will match all songs since genre doesn't exist yet
+      const matchesGenre = this.selectedGenre === '' || 
+        (song as any).genre === this.selectedGenre;
+      
+      // Filter by difficulty (when difficulty field is added to the model)
+      // For now, this will match all songs since difficulty doesn't exist yet
+      const matchesDifficulty = this.selectedDifficulty === '' || 
+        (song as any).difficulty === this.selectedDifficulty;
+      
+      return matchesTitle && matchesGenre && matchesDifficulty;
+    });
+  }
+
+  clearFilters(): void {
+    this.searchTitle = '';
+    this.selectedGenre = '';
+    this.selectedDifficulty = '';
+    this.filteredSongs = this.songs; // Reset to all songs
+  }
 
   hostUpload() {
     this.router.navigate(['./upload-song']);
   }
 
-  // viewSong(songId: String) {
-  //   this.router.navigate(['./song-lyrics', songId]);
-  // }
   navigateToSong(songId: string): void {
     this.router.navigate(['song-lyrics', songId]);
   }

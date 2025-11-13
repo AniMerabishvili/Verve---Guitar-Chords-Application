@@ -38,6 +38,8 @@
           <label class="block text-sm font-medium text-gray-300 mb-2">Search by Title</label>
           <input 
             type="text" 
+            [(ngModel)]="searchTitle"
+            (input)="applyFilters()"
             placeholder="Enter song title..." 
             class="w-full bg-[#0a0a0a] border border-[#333333] rounded-lg px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-[#4FE2D2] text-sm sm:text-base"
           >
@@ -46,7 +48,10 @@
         <!-- Filter by Genre -->
         <div>
           <label class="block text-sm font-medium text-gray-300 mb-2">Genre</label>
-          <select class="w-full bg-[#0a0a0a] border border-[#333333] rounded-lg px-4 py-3 text-white focus:outline-none focus:border-[#4FE2D2] text-sm sm:text-base">
+          <select 
+            [(ngModel)]="selectedGenre"
+            class="w-full bg-[#0a0a0a] border border-[#333333] rounded-lg px-4 py-3 text-white focus:outline-none focus:border-[#4FE2D2] text-sm sm:text-base"
+          >
             <option value="">All Genres</option>
             <option value="rock">Rock</option>
             <option value="pop">Pop</option>
@@ -59,7 +64,10 @@
         <!-- Filter by Difficulty -->
         <div class="sm:col-span-2 lg:col-span-1">
           <label class="block text-sm font-medium text-gray-300 mb-2">Difficulty</label>
-          <select class="w-full bg-[#0a0a0a] border border-[#333333] rounded-lg px-4 py-3 text-white focus:outline-none focus:border-[#4FE2D2] text-sm sm:text-base">
+          <select 
+            [(ngModel)]="selectedDifficulty"
+            class="w-full bg-[#0a0a0a] border border-[#333333] rounded-lg px-4 py-3 text-white focus:outline-none focus:border-[#4FE2D2] text-sm sm:text-base"
+          >
             <option value="">All Levels</option>
             <option value="beginner">Beginner</option>
             <option value="intermediate">Intermediate</option>
@@ -70,10 +78,16 @@
       
       <!-- Filter Buttons -->
       <div class="flex flex-col sm:flex-row justify-end mt-6 space-y-3 sm:space-y-0 sm:space-x-4">
-        <button class="px-6 py-2 border border-[#333333] text-gray-300 rounded-lg hover:border-[#4FE2D2] transition-colors duration-200 text-sm sm:text-base order-2 sm:order-1">
+        <button 
+          (click)="clearFilters()"
+          class="px-6 py-2 border border-[#333333] text-gray-300 rounded-lg hover:border-[#4FE2D2] transition-colors duration-200 text-sm sm:text-base order-2 sm:order-1"
+        >
           Clear Filters
         </button>
-        <button class="px-6 py-2 bg-gradient-to-r from-[#4FE2D2] to-[#6FE8DB] text-[#0a0a0a] font-semibold rounded-lg hover:shadow-lg transform hover:scale-105 transition-all duration-300 text-sm sm:text-base order-1 sm:order-2">
+        <button 
+          (click)="applyFilters()"
+          class="px-6 py-2 bg-gradient-to-r from-[#4FE2D2] to-[#6FE8DB] text-[#0a0a0a] font-semibold rounded-lg hover:shadow-lg transform hover:scale-105 transition-all duration-300 text-sm sm:text-base order-1 sm:order-2"
+        >
           Apply Filters
         </button>
       </div>
@@ -84,13 +98,18 @@
   <div class="px-4 sm:px-6 py-12 sm:py-20 max-w-7xl mx-auto">
     <div class="mb-6 sm:mb-8">
       <h2 class="text-xl sm:text-2xl font-semibold text-white mb-4 sm:mb-6">Song Collection</h2>
-      <p class="text-gray-400 mb-6 sm:mb-8">Browse through our collection of songs with guitar chords</p>
+      <p class="text-gray-400 mb-6 sm:mb-8">
+        Browse through our collection of songs with guitar chords
+        <span *ngIf="filteredSongs.length !== songs.length" class="text-[#4FE2D2] ml-2">
+          ({{ filteredSongs.length }} of {{ songs.length }} songs)
+        </span>
+      </p>
     </div>
     
     <!-- Songs Grid -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
       <div 
-        *ngFor="let song of songs; trackBy: trackBySongId" 
+        *ngFor="let song of filteredSongs; trackBy: trackBySongId" 
         (click)="navigateToSong(song._id)"
         class="group cursor-pointer"
       >
@@ -118,15 +137,22 @@
     </div>
     
     <!-- Empty State -->
-    <div *ngIf="songs.length === 0" class="text-center py-12 sm:py-16 px-4">
+    <div *ngIf="filteredSongs.length === 0" class="text-center py-12 sm:py-16 px-4">
       <div class="w-20 h-20 sm:w-24 sm:h-24 bg-[#111111] rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6 border border-[#222222]">
         <svg class="w-10 h-10 sm:w-12 sm:h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"></path>
         </svg>
       </div>
-      <h3 class="text-lg sm:text-xl font-semibold text-white mb-2">No songs available</h3>
-      <p class="text-gray-400 mb-4 sm:mb-6 max-w-md mx-auto">Be the first to upload a song and start building the collection!</p>
+      <h3 class="text-lg sm:text-xl font-semibold text-white mb-2">
+        <span *ngIf="songs.length === 0">No songs available</span>
+        <span *ngIf="songs.length > 0">No songs match your filters</span>
+      </h3>
+      <p class="text-gray-400 mb-4 sm:mb-6 max-w-md mx-auto">
+        <span *ngIf="songs.length === 0">Be the first to upload a song and start building the collection!</span>
+        <span *ngIf="songs.length > 0">Try adjusting your search criteria or clear filters to see all songs.</span>
+      </p>
       <button 
+        *ngIf="songs.length === 0"
         (click)="hostUpload()" 
         class="inline-flex items-center px-4 sm:px-6 py-2 sm:py-3 bg-gradient-to-r from-[#4FE2D2] to-[#6FE8DB] text-[#0a0a0a] font-semibold rounded-lg hover:shadow-lg transform hover:scale-105 transition-all duration-300 text-sm sm:text-base"
       >
@@ -134,6 +160,13 @@
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
         </svg>
         Upload First Song
+      </button>
+      <button 
+        *ngIf="songs.length > 0"
+        (click)="clearFilters()" 
+        class="inline-flex items-center px-4 sm:px-6 py-2 sm:py-3 bg-gradient-to-r from-[#4FE2D2] to-[#6FE8DB] text-[#0a0a0a] font-semibold rounded-lg hover:shadow-lg transform hover:scale-105 transition-all duration-300 text-sm sm:text-base"
+      >
+        Clear Filters
       </button>
     </div>
   </div>

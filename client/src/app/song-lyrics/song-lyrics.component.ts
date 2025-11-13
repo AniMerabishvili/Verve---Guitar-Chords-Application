@@ -87,7 +87,7 @@ export class SongLyricsComponent implements OnInit {
     return segments;
   }
 
-  // New function to format lyrics with chords positioned above text
+  // Improved function to format lyrics with chords positioned above text
   formatLyricsWithChords(lyrics: string): FormattedLine[] {
     if (!lyrics) {
       return [];
@@ -98,7 +98,7 @@ export class SongLyricsComponent implements OnInit {
 
     lines.forEach(line => {
       if (!line.trim()) {
-        // Empty line
+        // Empty line - preserve spacing
         formattedLines.push({
           chordLine: '',
           lyricsLine: ''
@@ -106,63 +106,118 @@ export class SongLyricsComponent implements OnInit {
         return;
       }
 
-      const chordPositions: { pos: number, chord: string }[] = [];
-      const regex = /\[([^\]]+)\]/g;
-      let match;
-      let cleanLine = line;
-
-      // Find all chord positions
-      while ((match = regex.exec(line)) !== null) {
-        chordPositions.push({
-          pos: match.index,
-          chord: match[1]
-        });
-      }
-
-      // Remove chord brackets from the lyrics line
-      cleanLine = line.replace(/\[([^\]]+)\]/g, '');
-
-      if (chordPositions.length === 0) {
+      // Check if line has any chords
+      if (!line.includes('[')) {
         // No chords in this line
         formattedLines.push({
           chordLine: '',
-          lyricsLine: this.escapeHtml(cleanLine)
+          lyricsLine: this.escapeHtml(line)
         });
         return;
       }
 
-      // Build chord line with proper spacing
-      let chordLine = '';
-      let adjustedPos = 0;
-
-      chordPositions.forEach((chordPos, index) => {
-        // Calculate the actual position after removing previous chord brackets
-        const bracketsBefore = chordPositions.slice(0, index).reduce((acc, cp) => acc + cp.chord.length + 2, 0);
-        const actualPos = Math.max(0, chordPos.pos - bracketsBefore);
-
-        // Add spaces to position the chord correctly
-        while (chordLine.length < actualPos) {
-          chordLine += '&nbsp;';
-        }
-
-        // Add the chord with styling
-        const chordHtml = `<span class="chord text-[#4FE2D2] font-bold bg-[#4FE2D2]/10 px-1 rounded text-sm border border-[#4FE2D2]/30">${this.escapeHtml(chordPos.chord)}</span>`;
-        chordLine += chordHtml;
-
-        // Add some spacing after the chord to prevent overlap
-        const chordLength = chordPos.chord.length;
-        for (let i = 0; i < Math.max(1, chordLength - 2); i++) {
-          chordLine += '&nbsp;';
-        }
-      });
-
-      formattedLines.push({
-        chordLine: chordLine,
-        lyricsLine: this.escapeHtml(cleanLine)
-      });
+      // Parse chords and build both lines
+      const result = this.parseLineWithChords(line);
+      formattedLines.push(result);
     });
 
     return formattedLines;
+  }
+
+  // Helper function to parse a single line and create chord/lyric lines
+  private parseLineWithChords(line: string): FormattedLine {
+    const chordPositions: { position: number, chord: string }[] = [];
+    let cleanLine = '';
+    let currentPos = 0;
+
+    // Regex to match [Chord] patterns
+    const regex = /\[([^\]]+)\]/g;
+    let match;
+    let lastIndex = 0;
+
+    // Extract chords and build clean lyrics line
+    while ((match = regex.exec(line)) !== null) {
+      // Add text before this chord
+      const textBefore = line.slice(lastIndex, match.index);
+      cleanLine += textBefore;
+      
+      // Record chord position (where it should appear in the clean line)
+      chordPositions.push({
+        position: cleanLine.length,
+        chord: match[1]
+      });
+      
+      lastIndex = match.index + match[0].length;
+    }
+    
+    // Add remaining text after last chord
+    cleanLine += line.slice(lastIndex);
+
+    // Build the chord line with proper spacing
+    let chordLine = '';
+    let chordLineBuilt = '';
+    
+    if (chordPositions.length > 0) {
+      let currentPosition = 0;
+      
+      chordPositions.forEach((cp, index) => {
+        // Add spaces up to the chord position
+        while (currentPosition < cp.position) {
+          chordLineBuilt += ' ';
+          currentPosition++;
+        }
+        
+        // Add the chord
+        const chordText = cp.chord;
+        chordLineBuilt += chordText;
+        currentPosition += chordText.length;
+        
+        // Add at least one space after chord (unless it's the last chord)
+        if (index < chordPositions.length - 1) {
+          const nextChordPos = chordPositions[index + 1].position;
+          const spacesNeeded = Math.max(1, nextChordPos - currentPosition);
+          for (let i = 0; i < spacesNeeded && currentPosition < nextChordPos; i++) {
+            chordLineBuilt += ' ';
+            currentPosition++;
+          }
+        }
+      });
+      
+      // Convert plain text chord line to HTML with styling
+      chordLine = this.buildStyledChordLine(chordLineBuilt, chordPositions);
+    }
+
+    return {
+      chordLine: chordLine,
+      lyricsLine: this.escapeHtml(cleanLine)
+    };
+  }
+
+  // Helper to build styled HTML for chord line
+  private buildStyledChordLine(plainChordLine: string, chordPositions: { position: number, chord: string }[]): string {
+    let html = '';
+    let lastPos = 0;
+    
+    chordPositions.forEach(cp => {
+      // Add spaces before chord
+      const spacesBefore = plainChordLine.slice(lastPos, cp.position);
+      if (spacesBefore) {
+        html += spacesBefore.replace(/ /g, '&nbsp;');
+      }
+      
+      // Add styled chord
+      html += `<span class="chord text-[#4FE2D2] font-bold bg-[#4FE2D2]/10 px-1 rounded text-sm border border-[#4FE2D2]/30">${this.escapeHtml(cp.chord)}</span>`;
+      
+      lastPos = cp.position + cp.chord.length;
+    });
+    
+    // Add any remaining spaces
+    const remainingSpaces = plainChordLine.slice(lastPos);
+    if (remainingSpaces) {
+      html += remainingSpaces.replace(/ /g, '&nbsp;');
+    }
+    
+    return html;
   }
 
   // Helper function to escape HTML

@@ -15,6 +15,17 @@ export class ProfileComponent implements OnInit {
   isLoading = true;
   userSongs: Song[] = [];
   songsLoading = false;
+  
+  // Edit song modal state
+  showEditModal = false;
+  editingSong: Song | null = null;
+  editForm = {
+    songTitle: '',
+    lyrics: ''
+  };
+  isSaving = false;
+  editError: string = '';
+  editSuccess: string = '';
 
   constructor(
     private authService: AuthServiceService,
@@ -95,5 +106,81 @@ export class ProfileComponent implements OnInit {
 
   navigateToSignIn(): void {
     this.router.navigate(['/sign-in']);
+  }
+
+  // Open edit modal
+  openEditModal(song: Song): void {
+    this.editingSong = song;
+    this.editForm = {
+      songTitle: song.title,
+      lyrics: song.lyrics
+    };
+    this.showEditModal = true;
+    this.editError = '';
+    this.editSuccess = '';
+  }
+
+  // Close edit modal
+  closeEditModal(): void {
+    if (this.isSaving) {
+      return; // Prevent closing while saving
+    }
+    this.showEditModal = false;
+    this.editingSong = null;
+    this.editForm = {
+      songTitle: '',
+      lyrics: ''
+    };
+    this.editError = '';
+    this.editSuccess = '';
+  }
+
+  // Save song changes
+  saveSongChanges(): void {
+    // Validation
+    if (!this.editForm.songTitle.trim()) {
+      this.editError = 'Song title is required';
+      return;
+    }
+    if (!this.editForm.lyrics.trim()) {
+      this.editError = 'Lyrics are required';
+      return;
+    }
+
+    if (!this.editingSong) {
+      return;
+    }
+
+    this.isSaving = true;
+    this.editError = '';
+    this.editSuccess = '';
+
+    const payload = {
+      songTitle: this.editForm.songTitle.trim(),
+      lyrics: this.editForm.lyrics.trim()
+    };
+
+    this.songService.updateSong(this.editingSong._id, payload).subscribe({
+      next: (updatedSong: Song) => {
+        // Update the song in the local array
+        const index = this.userSongs.findIndex(s => s._id === updatedSong._id);
+        if (index !== -1) {
+          this.userSongs[index] = updatedSong;
+        }
+        
+        this.isSaving = false;
+        this.editSuccess = 'Song updated successfully!';
+        
+        // Close modal after short delay to show success message
+        setTimeout(() => {
+          this.closeEditModal();
+        }, 1500);
+      },
+      error: (error: any) => {
+        console.error('Error updating song:', error);
+        this.isSaving = false;
+        this.editError = error.error?.message || 'Failed to update song. Please try again.';
+      }
+    });
   }
 }

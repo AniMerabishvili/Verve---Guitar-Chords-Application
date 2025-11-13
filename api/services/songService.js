@@ -121,5 +121,51 @@ module.exports = {
         } catch (error) {
             res.status(500).json(error);
         }
+    },
+    updateSong: async (req, res) => {
+        try {
+            const { id } = req.params;
+            const { songTitle, lyrics } = req.body;
+            const userId = req.user._id;
+
+            // Validate input
+            if (!songTitle || !songTitle.trim()) {
+                return res.status(400).json({ message: "Song title is required" });
+            }
+            if (!lyrics || !lyrics.trim()) {
+                return res.status(400).json({ message: "Lyrics are required" });
+            }
+
+            // Find the song first to check ownership
+            const song = await SongModel.findById(id);
+            
+            if (!song) {
+                return res.status(404).json({ message: "Song not found" });
+            }
+
+            // Check if the user owns this song
+            if (song.uploadedBy.toString() !== userId.toString()) {
+                return res.status(403).json({ message: "You can only edit your own songs" });
+            }
+
+            // Update the song (title and lyrics, updatedAt is auto-updated by timestamps)
+            const updatedSong = await SongModel.findByIdAndUpdate(
+                id, 
+                { 
+                    title: songTitle.trim(), 
+                    lyrics: lyrics.trim() 
+                }, 
+                { new: true, runValidators: true }
+            );
+
+            console.log('✅ Song updated successfully:', updatedSong._id);
+            res.json(updatedSong);
+        } catch (error) {
+            console.error('❌ Error updating song:', error);
+            res.status(500).json({ 
+                message: "Failed to update song",
+                error: error.message 
+            });
+        }
     }
 }

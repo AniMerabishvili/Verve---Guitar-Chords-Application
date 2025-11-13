@@ -10,7 +10,8 @@
     router.get('/user-songs', apiSecurity.requireLogin, songService.getUserSongs);
     router.get('/title', songService.getTitles);
     router.get('/:id', songService.getOne);
-    router.put('/:id/update', apiSecurity.requireAdmin, songService.updateStatus) // Admin only
+    router.put('/:id', apiSecurity.requireLogin, songService.updateSong); // User can edit their own songs
+    router.put('/:id/update', apiSecurity.requireAdmin, songService.updateStatus) // Admin only (status changes)
     router.delete('/:id/delete', apiSecurity.requireAdmin, songService.deleteSong); // Admin only
     
 

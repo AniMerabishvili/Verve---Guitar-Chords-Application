@@ -50,4 +50,8 @@ export class SongService {
   public rejectSong(songId: string): Observable<Song> {
     return this.http.put<Song>(`${this.url}/song/${songId}/update`, { status: SongStatus.REJECTED });
   }
+
+  public updateSong(id: string, payload: { songTitle: string; lyrics: string }): Observable<Song> {
+    return this.http.put<Song>(`${this.url}/song/${id}`, payload);
+  }
 }
