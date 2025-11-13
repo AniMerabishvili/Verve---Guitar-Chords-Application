@@ -82,7 +82,7 @@
           <!-- Songs Content -->
           <div *ngIf="!songsLoading" class="space-y-6">
             <!-- Debug Info - Remove this after testing -->
-            <div class="mb-4 p-4 bg-blue-500/10 border border-blue-500/30 rounded-lg">
+            <!-- <div class="mb-4 p-4 bg-blue-500/10 border border-blue-500/30 rounded-lg">
               <p class="text-blue-400 text-sm mb-2">
                 <strong>🔍 Debug Info:</strong> Total songs loaded: {{ userSongs.length }}
                 <br>Pending: {{ getPendingSongs().length }}, 
@@ -99,7 +99,7 @@
               <p *ngIf="userSongs.length === 0" class="text-yellow-400 text-xs mt-2">
                 ⚠️ No songs found! Please upload a song first.
               </p>
-            </div>
+            </div> -->
             
             <!-- Pending Songs -->
             <div *ngIf="getPendingSongs().length > 0">
