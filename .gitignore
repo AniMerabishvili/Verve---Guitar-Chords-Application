@@ -2,3 +2,6 @@
 .env
 .env.*
 !.env.example
+
+# Database backups contain user data
+api/backups/
